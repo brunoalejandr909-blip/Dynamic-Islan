@@ -107,6 +107,7 @@ fun DynamicIslandDemo() {
         while (musicPlaying && activity is IslandActivity.Music) {
             delay(300)
             musicProgress = (musicProgress + 0.004f).coerceAtMost(1f)
+            if (musicProgress >= 1f) musicPlaying = false
             activity = IslandActivity.Music(musicPlaying, musicProgress, "Horizonte Claro", "Mara Vidal")
         }
     }
@@ -122,8 +123,12 @@ fun DynamicIslandDemo() {
     LaunchedEffect(timerRunning, activity is IslandActivity.Timer) {
         while (timerRunning && activity is IslandActivity.Timer && timerRemaining > 0) {
             delay(1000)
-            timerRemaining -= 1
+            timerRemaining = (timerRemaining - 1).coerceAtLeast(0)
             activity = IslandActivity.Timer(timerRemaining, timerRunning)
+        }
+        if (timerRemaining == 0 && activity is IslandActivity.Timer) {
+            timerRunning = false
+            activity = IslandActivity.Timer(0, false)
         }
     }
     // Notificación: desaparece sola tras unos segundos
@@ -207,7 +212,10 @@ fun DynamicIslandDemo() {
                     musicPlaying = !musicPlaying
                     activity = IslandActivity.Music(musicPlaying, musicProgress, "Horizonte Claro", "Mara Vidal")
                 },
-                onToggleTimer = { timerRunning = !timerRunning },
+                onToggleTimer = {
+                    timerRunning = !timerRunning
+                    activity = IslandActivity.Timer(timerRemaining, timerRunning)
+                },
                 onCancelTimer = {
                     activity = IslandActivity.None
                     expanded = false
